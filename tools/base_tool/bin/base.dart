@@ -56,7 +56,7 @@ Future<void> main(List<String> args) async {
         (f.error ? stderr : stdout).writeln(f);
       }
       final errors = findings.where((f) => f.error).length;
-      stdout.writeln('${ws.apps.length} app(s) checked: $errors error(s), ${findings.length - errors} warning(s).');
+      stdout.writeln('${ws.apps.length + ws.downstreamApps.where((a) => Directory(a.$2).existsSync()).length} app(s) checked: $errors error(s), ${findings.length - errors} warning(s).');
       if (errors > 0) exit(1);
     case 'sync':
       final r = runSync(ws, check: flags.contains('--check'), only: rest.isEmpty ? null : rest.first);

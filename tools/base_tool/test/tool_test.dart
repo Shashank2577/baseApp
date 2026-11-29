@@ -51,6 +51,17 @@ void main() {
     expect(lintAppLine('Text(hint, style: t.body.copyWith(color: c.graphite)), // base-check: ignore'), isEmpty);
   });
 
+  test('downstream Flutter apps (app:) are found next to the repo', () {
+    final tmp = Directory.systemTemp.createTempSync('base-down-');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    final root = Directory(p.join(tmp.path, 'baseApp'))..createSync();
+    File(p.join(root.path, 'platform.yaml')).writeAsStringSync(
+      'downstream:\n  - repo: Evolve\n    app: .\n    files: {}\n  - repo: Other\n    app: apps/x\n    files: {}\n  - repo: Burrow\n    files: {}\n',
+    );
+    final ws = Workspace(root.path);
+    expect(ws.downstreamApps, [('Evolve', p.join(tmp.path, 'Evolve')), ('Other', p.join(tmp.path, 'Other', 'apps', 'x'))]);
+  });
+
   group('new app', () {
     late Directory tmp;
     late Workspace ws;

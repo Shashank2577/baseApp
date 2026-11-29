@@ -34,4 +34,11 @@ class Workspace {
     return dir.listSync().whereType<Directory>().where((d) => File(p.join(d.path, 'pubspec.yaml')).existsSync()).toList()
       ..sort((a, b) => a.path.compareTo(b.path));
   }
+
+  /// Flutter apps that live in their own repo next to this one, as (repo, the
+  /// app's absolute folder): `downstream` entries with an `app:` path.
+  List<(String, String)> get downstreamApps => [
+    for (final e in (platform['downstream'] as YamlList? ?? YamlList()).cast<YamlMap>())
+      if (e['app'] != null) (e['repo'] as String, p.normalize(p.join(p.dirname(root), e['repo'] as String, e['app'] as String))),
+  ];
 }

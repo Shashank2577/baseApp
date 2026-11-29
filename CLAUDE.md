@@ -37,4 +37,5 @@ Pull requests are reviewed with [Cairn](https://github.com/Shashank2577/cairn), 
 
 - `Android-Showcase` (Burrow, Kotlin/Compose): origin of the design system. Gets generated Kotlin tokens.
 - `PhoneDots` (Flutter): origin of the model hub and engines. Candidate to migrate onto the packages.
+- `Evolve` (Flutter): an app of the platform in its own repo. Gets the packages by `./base sync Evolve`; `./base check` checks it.
 - `spreix-notetaker-apps` (React/Capacitor/Electron): origin of the release practice. Gets generated CSS tokens.

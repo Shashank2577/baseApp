@@ -56,6 +56,18 @@ List<Finding> runCheck(Workspace ws) {
   for (final app in ws.apps) {
     out.addAll(_checkApp(ws, app, members));
   }
+  // Flutter apps of the platform that live in their own repo (platform.yaml →
+  // downstream, `app:`), held to the same rules when they are checked out next
+  // to this one. Their workspace is their own root pubspec.
+  for (final (repo, app) in ws.downstreamApps) {
+    final root = p.join(p.dirname(ws.root), repo);
+    if (!Directory(app).existsSync()) continue;
+    final repoMembers = ((loadYaml(File(p.join(root, 'pubspec.yaml')).readAsStringSync()) as YamlMap)['workspace'] as YamlList?)
+            ?.cast<String>()
+            .toSet() ??
+        <String>{};
+    out.addAll(_checkApp(ws, Directory(app), repoMembers, root: root, label: repo));
+  }
   return out;
 }
 
@@ -86,12 +98,23 @@ List<Finding> _checkCatalog(Workspace ws) {
   return out;
 }
 
-List<Finding> _checkApp(Workspace ws, Directory app, Set<String> members) {
+List<Finding> _checkApp(Workspace ws, Directory app, Set<String> members, {String? root, String? label}) {
   final out = <Finding>[];
-  final rel = p.relative(app.path, from: ws.root);
+  final from = root ?? ws.root;
+  final local = p.relative(app.path, from: from);
+  final rel = label == null ? local : p.normalize(p.join(label, local));
   final pub = loadYaml(File(p.join(app.path, 'pubspec.yaml')).readAsStringSync()) as YamlMap;
-  if (!members.contains(rel)) out.add(Finding(true, rel, 'not listed under workspace: in the root pubspec.yaml'));
-  if (pub['resolution'] != 'workspace') out.add(Finding(true, '$rel/pubspec.yaml', 'needs `resolution: workspace`'));
+  if (root == null) {
+    if (!members.contains(rel)) out.add(Finding(true, rel, 'not listed under workspace: in the root pubspec.yaml'));
+    if (pub['resolution'] != 'workspace') out.add(Finding(true, '$rel/pubspec.yaml', 'needs `resolution: workspace`'));
+  } else if (local == '.') {
+    // The app is its repo's workspace root: the base packages must be members.
+    for (final d in ['base_core', 'base_design', 'base_models', 'base_ai']) {
+      if (!members.contains('packages/$d')) out.add(Finding(true, '$rel/pubspec.yaml', 'packages/$d must be listed under workspace: (synced by ./base sync)'));
+    }
+  } else if (!members.contains(local)) {
+    out.add(Finding(true, rel, 'not listed under workspace: in that repo\'s root pubspec.yaml'));
+  }
   final deps = (pub['dependencies'] as YamlMap?)?.keys.cast<String>().toSet() ?? {};
   for (final d in ['base_core', 'base_design', 'base_models']) {
     if (!deps.contains(d)) out.add(Finding(true, '$rel/pubspec.yaml', 'must depend on $d'));
@@ -110,7 +133,7 @@ List<Finding> _checkApp(Workspace ws, Directory app, Set<String> members) {
       for (var i = 0; i < lines.length; i++) {
         final line = lines[i];
         for (final why in lintAppLine(line)) {
-          out.add(Finding(true, '${p.relative(f.path, from: ws.root)}:${i + 1}', why));
+          out.add(Finding(true, '${label == null ? p.relative(f.path, from: ws.root) : p.join(label, p.relative(f.path, from: from))}:${i + 1}', why));
         }
       }
     }

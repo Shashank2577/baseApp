@@ -29,6 +29,12 @@ Then, per repo, on its own development branch:
 - PhoneDots is Flutter: the real fix is to migrate it onto the packages (depend on `base_models` for the hub and `base_design` for the look) so it gets every change automatically. Until then, compare its `lib/core/models/model_catalog.dart` with the synced JSON and update ids, URLs and checksums by hand.
 - Verify: `flutter analyze && flutter test`.
 
+## Evolve
+
+- A Flutter app of the platform in its own repo. Gets the packages (`packages/base_*`, mirrored), `analysis_options.base.yaml` and the test signing key. Its root `pubspec.yaml` is a pub workspace with those packages as members.
+- Nothing to wire by hand: a sync is the whole update. `platform.yaml` marks it `app: .`, so `./base check` holds it to the same rules as `apps/` when it is checked out next to this repo.
+- Verify (in Evolve): `flutter pub get && flutter analyze && flutter test`.
+
 ## Spreix (spreix-notetaker-apps)
 
 - Gets `src/styles/base-tokens.css` (CSS variables `--base-*`, dark via `data-theme="dark"` or the OS) and `src/base/models.json`.

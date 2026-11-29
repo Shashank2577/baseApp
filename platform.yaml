@@ -47,6 +47,20 @@ downstream:
       packages/base_models/: packages/base_models/
       signing/showcase-test.jks: android/app/showcase-test.jks
       packages/base_design/lib/src/generated/tokens.g.dart: lib/theme/base_tokens.g.dart
+  - repo: Evolve                 # Flutter, built on the base packages outside this repo
+    # A Flutter app of the platform that lives in its own repo: `./base check`
+    # holds it to the same rules as apps/ (app: the app's folder in that repo).
+    app: .
+    files:
+      # The packages, mirrored, as members of Evolve's own pub workspace, so it
+      # builds without reaching this repo and gets every change with a sync.
+      packages/base_design/: packages/base_design/
+      packages/base_models/: packages/base_models/
+      packages/base_ai/: packages/base_ai/
+      packages/base_ai_native/: packages/base_ai_native/
+      packages/base_core/: packages/base_core/
+      analysis_options.yaml: analysis_options.base.yaml
+      signing/showcase-test.jks: signing/showcase-test.jks
   - repo: spreix-notetaker-apps  # React + Capacitor + Electron
     files:
       generated/css/base-tokens.css: src/styles/base-tokens.css
