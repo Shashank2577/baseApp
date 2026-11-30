@@ -11,7 +11,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_local_notifications: ^23.0.4
+  # 23.x compiles against Android SDK 37, which the apps' Android Gradle plugin
+  # (9.1, max 36) can't build yet. Move up with the apps' compileSdk.
+  flutter_local_notifications: '>=22.3.3 <23.0.0'
   timezone: ^0.11.0
 
 dev_dependencies:

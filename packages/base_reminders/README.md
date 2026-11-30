@@ -16,6 +16,7 @@ final opened = await reminders.launchPayload();       // tapped to open the app
 - **Groups**: each name owns 1000 notification ids; `replaceGroup` cancels the group and schedules the new list, dropping past times. Use one group per kind ("daily", "timer").
 - **Repeating**: schedule one-shots for the next few days and top them up when the app opens. Times are absolute instants, so no time-zone database is needed, and a new zone or daylight saving is picked up at the next top-up. iOS holds at most 64 pending notifications per app.
 - **Android timing is inexact** (`inexactAllowWhileIdle`): no exact-alarm permission to request, but a reminder can arrive a few minutes late.
+- **Version**: held below 23 (which needs `compileSdk = 37`) until the platform's Android Gradle plugin supports SDK 37.
 - **Tests**: `Reminders(MemoryReminderBackend())`.
 
 ## App setup (once per app)
