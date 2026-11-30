@@ -83,8 +83,10 @@ All fonts are bundled (SIL Open Font License, texts in `packages/base_design/fon
 | graphite | `#6B6B6B` | `#A39D92` | Placeholders and disabled only (5.3:1 / 6.3:1) |
 | rule | ink at 20% | ink at 35% | Sketchy dividers; never the only edge of a control |
 | smudge | `#F4F3EF` | `#2D2B28` | Input wells, selected rows, done notes, tags |
-| marker | `#FFE45C` | `#D9BF45` | The single highlight; text on it is `markerInk` |
+| marker | `#FFE45C` | `#D9BF45` | The single highlight; text on it is `markerInk`. Each app may pick its own tint (below) |
 | red pen | `#C81E1E` | `#FF8A80` | Destructive actions and the `!` mark |
+
+**One marker colour per app.** `BaseAppConfig.marker` picks a tint from `color.markerTints` (yellow, sage, coral, sky; tokens 2.2.0). It is the only colour that differs between apps: the swipe behind each screen's fact, the text selection, and the app icon's paper. Sibling apps pick different tints so they read as a family, not copies (PhoneDots and Burrow are yellow, Evolve is sage). Every tint keeps `markerInk` at 7:1 or more in both themes.
 
 Every text colour is at least 4.5:1 on paper and on smudge in both themes (tested in `design_test.dart`). Spacing: 4 · 8 · 12 · 16 · 24 · 40 · 64, a 24 gutter. Sizes: 48 minimum target, ink pill 56, pills 48, fields 52, rows 56.
 

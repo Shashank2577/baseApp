@@ -60,8 +60,8 @@ class _BaseAppState extends State<BaseApp> {
       if (services == null) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: BaseTheme.build(brightness: Brightness.light),
-          darkTheme: BaseTheme.build(brightness: Brightness.dark),
+          theme: BaseTheme.build(brightness: Brightness.light, marker: widget.config.marker),
+          darkTheme: BaseTheme.build(brightness: Brightness.dark, marker: widget.config.marker),
           home: Builder(
             builder: (context) => ColoredBox(
               color: context.colors.paper,
@@ -83,8 +83,8 @@ class _BaseAppState extends State<BaseApp> {
             return MaterialApp(
               title: widget.config.name,
               debugShowCheckedModeBanner: false,
-              theme: BaseTheme.build(brightness: Brightness.light, voice: s.voice),
-              darkTheme: BaseTheme.build(brightness: Brightness.dark, voice: s.voice),
+              theme: BaseTheme.build(brightness: Brightness.light, voice: s.voice, marker: widget.config.marker),
+              darkTheme: BaseTheme.build(brightness: Brightness.dark, voice: s.voice, marker: widget.config.marker),
               themeMode: s.themeMode,
               home: s.onboarded ? const BaseShell() : const OnboardingPage(),
             );

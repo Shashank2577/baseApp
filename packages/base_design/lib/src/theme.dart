@@ -314,8 +314,10 @@ extension BaseThemeContext on BuildContext {
 /// Builds the Material theme from the tokens, so stock widgets (dialogs,
 /// text selection, scrollbars) also look like the notebook.
 abstract final class BaseTheme {
-  static ThemeData build({required Brightness brightness, Voice? voice}) {
-    final c = brightness == Brightness.dark ? BaseColors.dark : BaseColors.light;
+  /// [marker] is the app's own marker colour (BaseAppConfig.marker); yellow by default.
+  static ThemeData build({required Brightness brightness, Voice? voice, MarkerTint marker = MarkerTint.yellow}) {
+    final plain = brightness == Brightness.dark ? BaseColors.dark : BaseColors.light;
+    final c = plain.copyWith(marker: brightness == Brightness.dark ? marker.dark : marker.light);
     final v = voice ?? Voice.standard;
     final type = BaseType(colors: c, voice: v);
     final base = brightness == Brightness.dark ? const ColorScheme.dark() : const ColorScheme.light();

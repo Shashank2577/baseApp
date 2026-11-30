@@ -3,7 +3,7 @@
 import SwiftUI
 
 public enum BaseTokens {
-    public static let version = "2.1.0"
+    public static let version = "2.2.0"
     public enum Light {
         public static let paper = Color(.sRGB, red: 1.000, green: 1.000, blue: 1.000, opacity: 1.000)
         public static let ink = Color(.sRGB, red: 0.102, green: 0.102, blue: 0.102, opacity: 1.000)
@@ -28,6 +28,8 @@ public enum BaseTokens {
     }
     public static let series = [Color(.sRGB, red: 0.102, green: 0.102, blue: 0.102, opacity: 1.000), Color(.sRGB, red: 0.541, green: 0.427, blue: 0.122, opacity: 1.000), Color(.sRGB, red: 0.243, green: 0.420, blue: 0.353, opacity: 1.000), Color(.sRGB, red: 0.478, green: 0.290, blue: 0.420, opacity: 1.000), Color(.sRGB, red: 0.290, green: 0.369, blue: 0.522, opacity: 1.000), Color(.sRGB, red: 0.604, green: 0.294, blue: 0.235, opacity: 1.000), Color(.sRGB, red: 0.373, green: 0.420, blue: 0.180, opacity: 1.000), Color(.sRGB, red: 0.420, green: 0.420, blue: 0.420, opacity: 1.000)]
     public static let seriesDark = [Color(.sRGB, red: 0.910, green: 0.890, blue: 0.847, opacity: 1.000), Color(.sRGB, red: 0.741, green: 0.596, blue: 0.204, opacity: 1.000), Color(.sRGB, red: 0.431, green: 0.651, blue: 0.569, opacity: 1.000), Color(.sRGB, red: 0.722, green: 0.565, blue: 0.675, opacity: 1.000), Color(.sRGB, red: 0.557, green: 0.616, blue: 0.737, opacity: 1.000), Color(.sRGB, red: 0.788, green: 0.557, blue: 0.510, opacity: 1.000), Color(.sRGB, red: 0.573, green: 0.639, blue: 0.302, opacity: 1.000), Color(.sRGB, red: 0.608, green: 0.608, blue: 0.608, opacity: 1.000)]
+    /// One marker colour per app: name to (light, dark).
+    public static let markerTints: [String: (light: Color, dark: Color)] = ["yellow": (light: Color(.sRGB, red: 1.000, green: 0.894, blue: 0.361, opacity: 1.000), dark: Color(.sRGB, red: 0.851, green: 0.749, blue: 0.271, opacity: 1.000)), "sage": (light: Color(.sRGB, red: 0.725, green: 0.894, blue: 0.643, opacity: 1.000), dark: Color(.sRGB, red: 0.525, green: 0.722, blue: 0.447, opacity: 1.000)), "coral": (light: Color(.sRGB, red: 1.000, green: 0.753, blue: 0.659, opacity: 1.000), dark: Color(.sRGB, red: 0.894, green: 0.612, blue: 0.510, opacity: 1.000)), "sky": (light: Color(.sRGB, red: 0.706, green: 0.867, blue: 0.949, opacity: 1.000), dark: Color(.sRGB, red: 0.498, green: 0.702, blue: 0.812, opacity: 1.000))]
     public enum Space {
         public static let xs: CGFloat = 4.0
         public static let s: CGFloat = 8.0

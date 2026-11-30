@@ -29,6 +29,7 @@ class BaseAppConfig {
     this.ledgerEntries = const [],
     this.welcomeDoodle = Doodle.spark,
     this.welcomeMark,
+    this.marker = MarkerTint.yellow,
   });
 
   /// The bundle / application id (com.showcase.notes). Recorded in the shared
@@ -44,6 +45,11 @@ class BaseAppConfig {
   /// The word in [tagline] that gets the marker.
   final String? welcomeMark;
   final Doodle welcomeDoodle;
+
+  /// The app's marker colour (design/tokens.json → markerTints): the one
+  /// highlight on every screen, and the app icon's paper. Sibling apps pick
+  /// different tints so they read as a family, not copies.
+  final MarkerTint marker;
 
   /// Hand-lettered name in the top-left of home pages ("notes.").
   final String? wordmark;

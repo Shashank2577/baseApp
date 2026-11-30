@@ -30,6 +30,11 @@ import kotlinx.coroutines.launch
  * Desert Ant specialists (desert-ant-core Android SDK). Each model is created
  * lazily, downloads itself into the app's model folder on first use, and
  * returns plain maps to Dart. Uhm, Align, Title and Clips are Apple-only.
+ *
+ * An app bundles only the models it lists in `baseAiNative.desertAnt`
+ * (android/gradle.properties; see the plugin's build.gradle.kts). Everything
+ * here dispatches on the model's name, so a class the app left out is never
+ * touched: asking for it reports "not in this app" instead of crashing.
  */
 class SpecialistBridge(private val context: Context, messenger: BinaryMessenger) :
   MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
@@ -64,6 +69,7 @@ class SpecialistBridge(private val context: Context, messenger: BinaryMessenger)
   /** Returns the SDK object for [modelId], creating it on first use. */
   private fun model(modelId: String): Any = models.getOrPut(modelId) {
     val k = key(modelId)
+    if (!bundled(k)) throw UnsupportedOperationException("${k.replaceFirstChar { it.uppercase() }} is not bundled in this app (baseAiNative.desertAnt)")
     when (k) {
       "voz" -> Voz(context, dir(k))
       "who" -> Who(context, dir(k))
@@ -87,14 +93,13 @@ class SpecialistBridge(private val context: Context, messenger: BinaryMessenger)
         result.success(null)
       }
       "availability" -> result.success(
-        listOf("voz", "who", "ear", "clear", "redact", "emo", "gist", "eye", "moderator", "tongue")
-          .associate { "desertant.$it" to "native" } +
+        all.associate { "desertant.$it" to if (bundled(it)) "native" else "unsupported" } +
           // Shapes has no case in model() yet.
           listOf("uhm", "align", "title", "clips", "shapes").associate { "desertant.$it" to "unsupported" }
       )
       "isDownloaded" -> scope.launch {
         val ok = try {
-          isDownloaded(model(modelId!!))
+          isDownloaded(key(modelId!!), model(modelId))
         } catch (_: Throwable) {
           false
         }
@@ -104,7 +109,7 @@ class SpecialistBridge(private val context: Context, messenger: BinaryMessenger)
         try {
           call.argument<String>("dir")?.let { storeRoot = File(it).parent }
           emit(modelId!!, 0.0)
-          download(model(modelId))
+          download(key(modelId), model(modelId))
           emit(modelId, 1.0)
           main.post { result.success(null) }
         } catch (e: Throwable) {
@@ -129,30 +134,30 @@ class SpecialistBridge(private val context: Context, messenger: BinaryMessenger)
   private fun emit(modelId: String, progress: Double) =
     main.post { sink?.success(mapOf("modelId" to modelId, "progress" to progress)) }
 
-  private fun isDownloaded(m: Any): Boolean = when (m) {
-    is Voz -> m.isDownloaded()
-    is Who -> m.isDownloaded()
-    is Ear -> m.isDownloaded()
-    is Clear -> m.isDownloaded()
-    is Redact -> m.isDownloaded()
-    is Emo -> m.isDownloaded()
-    is Gist -> m.isDownloaded()
-    is Eye -> m.isDownloaded()
-    is Moderator -> m.isDownloaded()
+  private fun isDownloaded(k: String, m: Any): Boolean = when (k) {
+    "voz" -> (m as Voz).isDownloaded()
+    "who" -> (m as Who).isDownloaded()
+    "ear" -> (m as Ear).isDownloaded()
+    "clear" -> (m as Clear).isDownloaded()
+    "redact" -> (m as Redact).isDownloaded()
+    "emo" -> (m as Emo).isDownloaded()
+    "gist" -> (m as Gist).isDownloaded()
+    "eye" -> (m as Eye).isDownloaded()
+    "moderator" -> (m as Moderator).isDownloaded()
     else -> true // Tongue ships inside the APK.
   }
 
-  private suspend fun download(m: Any) {
-    when (m) {
-      is Voz -> m.download()
-      is Who -> m.download()
-      is Ear -> m.download()
-      is Clear -> m.download()
-      is Redact -> m.download()
-      is Emo -> m.download()
-      is Gist -> m.download()
-      is Eye -> m.download()
-      is Moderator -> m.download()
+  private suspend fun download(k: String, m: Any) {
+    when (k) {
+      "voz" -> (m as Voz).download()
+      "who" -> (m as Who).download()
+      "ear" -> (m as Ear).download()
+      "clear" -> (m as Clear).download()
+      "redact" -> (m as Redact).download()
+      "emo" -> (m as Emo).download()
+      "gist" -> (m as Gist).download()
+      "eye" -> (m as Eye).download()
+      "moderator" -> (m as Moderator).download()
     }
   }
 
@@ -162,8 +167,10 @@ class SpecialistBridge(private val context: Context, messenger: BinaryMessenger)
     BitmapFactory.decodeFile(input["imagePath"] as String) ?: throw IllegalArgumentException("Could not read the image")
 
   private suspend fun run(modelId: String, task: String, input: Map<String, Any?>): Map<String, Any?> {
-    return when (val m = model(modelId)) {
-      is Voz -> {
+    val m = model(modelId)
+    return when (key(modelId)) {
+      "voz" -> {
+        m as Voz
         val pcm = audio(input)
         val t = m.transcribe(pcm.samples, pcm.sampleRate)
         mapOf(
@@ -172,7 +179,8 @@ class SpecialistBridge(private val context: Context, messenger: BinaryMessenger)
           "words" to t.words.map { mapOf("text" to it.text, "start" to it.start, "end" to it.end) },
         )
       }
-      is Who -> {
+      "who" -> {
+        m as Who
         val pcm = audio(input)
         val d = m.diarize(pcm.samples, pcm.sampleRate)
         mapOf(
@@ -181,12 +189,14 @@ class SpecialistBridge(private val context: Context, messenger: BinaryMessenger)
           "turns" to d.turns.map { mapOf("speaker" to it.speaker, "start" to it.start, "end" to it.end) },
         )
       }
-      is Ear -> {
+      "ear" -> {
+        m as Ear
         val pcm = audio(input)
         val d = m.identify(pcm.samples, pcm.sampleRate)
         mapOf("language" to d.language, "confidence" to d.confidence, "isReliable" to d.isReliable)
       }
-      is Clear -> {
+      "clear" -> {
+        m as Clear
         val pcm = audio(input)
         val r = m.enhance(pcm.samples, pcm.sampleRate)
         val src = File(input["audioPath"] as String)
@@ -194,7 +204,8 @@ class SpecialistBridge(private val context: Context, messenger: BinaryMessenger)
         AudioFiles.writeWav(outPath, r.samples, r.sampleRate.toInt())
         mapOf("outputPath" to outPath, "measuredLufs" to r.measuredLufs)
       }
-      is Redact -> {
+      "redact" -> {
+        m as Redact
         val r = m.redaction(input["text"] as String)
         mapOf(
           "redactedText" to r.redactedText,
@@ -203,14 +214,15 @@ class SpecialistBridge(private val context: Context, messenger: BinaryMessenger)
           },
         )
       }
-      is Emo -> mapOf(
-        "suggestions" to m.suggestions(input["text"] as String, limit = (input["limit"] as? Number)?.toInt() ?: 3)
+      "emo" -> mapOf(
+        "suggestions" to (m as Emo).suggestions(input["text"] as String, limit = (input["limit"] as? Number)?.toInt() ?: 3)
           .map { mapOf("emoji" to it.emoji, "confidence" to it.confidence) }
       )
-      is Gist -> mapOf(
-        "topics" to m.classify(input["text"] as String).map { mapOf("slug" to it.slug, "name" to it.name, "score" to it.score) }
+      "gist" -> mapOf(
+        "topics" to (m as Gist).classify(input["text"] as String).map { mapOf("slug" to it.slug, "name" to it.name, "score" to it.score) }
       )
-      is Eye -> {
+      "eye" -> {
+        m as Eye
         val a = m.analyze(bitmap(input))
         mapOf(
           "kind" to a.kind?.id,
@@ -220,11 +232,13 @@ class SpecialistBridge(private val context: Context, messenger: BinaryMessenger)
           "faces" to (a.faces?.size ?: 0),
         )
       }
-      is Moderator -> {
+      "moderator" -> {
+        m as Moderator
         val r = m.analyze(bitmap(input))
         mapOf("isNSFW" to r.isNSFW, "score" to r.score)
       }
-      is Tongue -> {
+      "tongue" -> {
+        m as Tongue
         val d = m.detect(input["text"] as String)
         val top = d.candidates.firstOrNull()
         mapOf("language" to top?.language, "confidence" to top?.probability, "isTooCloseToCall" to d.isTooCloseToCall)
@@ -235,5 +249,17 @@ class SpecialistBridge(private val context: Context, messenger: BinaryMessenger)
 
   companion object {
     private const val TAG = "PhoneDotsSpecialist"
+    private val all = listOf("voz", "who", "ear", "clear", "redact", "emo", "gist", "eye", "moderator", "tongue")
+
+    /** Whether the app bundled [k]'s SDK (its class is on the classpath). */
+    private val present = ConcurrentHashMap<String, Boolean>()
+    fun bundled(k: String): Boolean = present.getOrPut(k) {
+      try {
+        Class.forName("ai.desertant.$k.${k.replaceFirstChar { it.uppercase() }}")
+        true
+      } catch (_: Throwable) {
+        false
+      }
+    }
   }
 }

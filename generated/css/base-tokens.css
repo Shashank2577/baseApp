@@ -18,6 +18,14 @@
   --base-series-5: #9a4b3c;
   --base-series-6: #5f6b2e;
   --base-series-7: #6b6b6b;
+  --base-marker-yellow: #ffe45c;
+  --base-marker-yellow-dark: #d9bf45;
+  --base-marker-sage: #b9e4a4;
+  --base-marker-sage-dark: #86b872;
+  --base-marker-coral: #ffc0a8;
+  --base-marker-coral-dark: #e49c82;
+  --base-marker-sky: #b4ddf2;
+  --base-marker-sky-dark: #7fb3cf;
   --base-space-xs: 4px;
   --base-space-s: 8px;
   --base-space-sm: 12px;

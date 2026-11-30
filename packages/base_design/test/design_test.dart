@@ -66,6 +66,15 @@ void main() {
       expect(contrast(c.paper, c.ink), greaterThanOrEqualTo(4.5), reason: 'the ink button label');
     });
 
+    test('every app marker tint keeps markerInk at 7:1 ($mode)', () {
+      for (final t in MarkerTint.values) {
+        final m = c.isDark ? t.dark : t.light;
+        expect(contrast(c.markerInk, m), greaterThanOrEqualTo(7.0), reason: '${t.name} marker');
+      }
+      final themed = BaseTheme.build(brightness: c.isDark ? Brightness.dark : Brightness.light, marker: MarkerTint.sage);
+      expect(themed.extension<BaseColors>()?.marker ?? themed.colorScheme.primaryContainer, c.isDark ? MarkerTint.sage.dark : MarkerTint.sage.light);
+    });
+
     test('series colours read on their paper ($mode)', () {
       final set = c.isDark ? seriesDarkTokens : seriesTokens;
       expect(set, hasLength(8));

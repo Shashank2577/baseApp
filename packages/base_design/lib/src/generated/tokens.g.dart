@@ -3,7 +3,7 @@
 
 import 'dart:ui';
 
-const tokensVersion = '2.1.0';
+const tokensVersion = '2.2.0';
 
 abstract final class LightTokens {
   static const paper = Color(0xFFFFFFFF);
@@ -34,6 +34,18 @@ const seriesTokens = <Color>[Color(0xFF1A1A1A), Color(0xFF8A6D1F), Color(0xFF3E6
 
 /// The same tones lifted for dark paper (each at least 6:1 on it).
 const seriesDarkTokens = <Color>[Color(0xFFE8E3D8), Color(0xFFBD9834), Color(0xFF6EA691), Color(0xFFB890AC), Color(0xFF8E9DBC), Color(0xFFC98E82), Color(0xFF92A34D), Color(0xFF9B9B9B)];
+
+/// One marker colour per app (BaseAppConfig.marker): sibling apps, not copies.
+enum MarkerTint {
+  yellow(light: Color(0xFFFFE45C), dark: Color(0xFFD9BF45)),
+  sage(light: Color(0xFFB9E4A4), dark: Color(0xFF86B872)),
+  coral(light: Color(0xFFFFC0A8), dark: Color(0xFFE49C82)),
+  sky(light: Color(0xFFB4DDF2), dark: Color(0xFF7FB3CF));
+
+  const MarkerTint({required this.light, required this.dark});
+  final Color light;
+  final Color dark;
+}
 
 abstract final class SpaceTokens {
   static const double xs = 4.0;

@@ -92,6 +92,15 @@ String _q(String s) => "'${s.replaceAll(r'\', r'\\').replaceAll("'", r"\'").repl
 
 // ---------------------------------------------------------------- Dart
 
+/// Per-app marker colours: name -> (light, dark). Empty for token files without them.
+Map<String, (int, int)> _tints(Map tokens) {
+  final m = ((tokens['color'] as Map)['markerTints'] as Map?) ?? const {};
+  return {
+    for (final e in m.entries)
+      if (!(e.key as String).startsWith(r'$')) e.key as String: (argb((e.value as Map)['light'] as String), argb((e.value as Map)['dark'] as String)),
+  };
+}
+
 String dartTokens(Map t) {
   final b = StringBuffer()
     ..writeln('// $_header design/tokens.json. Do not edit.')
@@ -114,6 +123,19 @@ String dartTokens(Map t) {
     ..writeln('/// The same tones lifted for dark paper (each at least 6:1 on it).')
     ..writeln('const seriesDarkTokens = <Color>[${_series(t, 'dark').map((v) => 'Color(${_hex8(v)})').join(', ')}];')
     ..writeln();
+  final tints = _tints(t);
+  if (tints.isNotEmpty) {
+    b
+      ..writeln('/// One marker colour per app (BaseAppConfig.marker): sibling apps, not copies.')
+      ..writeln('enum MarkerTint {')
+      ..writeln('${tints.entries.map((e) => '  ${e.key}(light: Color(${_hex8(e.value.$1)}), dark: Color(${_hex8(e.value.$2)}))').join(',\n')};')
+      ..writeln()
+      ..writeln('  const MarkerTint({required this.light, required this.dark});')
+      ..writeln('  final Color light;')
+      ..writeln('  final Color dark;')
+      ..writeln('}')
+      ..writeln();
+  }
   void doubles(String cls, String key) {
     b.writeln('abstract final class $cls {');
     (t[key] as Map).forEach((k, v) => b.writeln('  static const double $k = ${_num(v)};'));
@@ -285,6 +307,9 @@ String cssTokens(Map t) {
   for (var i = 0; i < series.length; i++) {
     b.writeln('  --base-series-$i: ${_css(series[i])};');
   }
+  _tints(t).forEach((k, v) => b
+    ..writeln('  --base-marker-$k: ${_css(v.$1)};')
+    ..writeln('  --base-marker-$k-dark: ${_css(v.$2)};'));
   for (final group in ['space', 'size', 'radius', 'stroke']) {
     ((t[group] as Map?) ?? const {}).forEach((k, v) => b.writeln('  --base-$group-${_kebab(k as String)}: ${v}px;'));
   }
@@ -347,6 +372,11 @@ String kotlinTokens(Map t) {
   b
     ..writeln('    val series = listOf(${_series(t).map((v) => 'Color(${_hex8(v)})').join(', ')})')
     ..writeln('    val seriesDark = listOf(${_series(t, 'dark').map((v) => 'Color(${_hex8(v)})').join(', ')})');
+  final kt = _tints(t);
+  if (kt.isNotEmpty) {
+    b.writeln('    /** One marker colour per app: name to (light, dark). */');
+    b.writeln('    val markerTints = mapOf(${kt.entries.map((e) => '"${e.key}" to (Color(${_hex8(e.value.$1)}) to Color(${_hex8(e.value.$2)}))').join(', ')})');
+  }
   for (final group in ['space', 'size', 'radius', 'stroke']) {
     if (t[group] == null) continue;
     b.writeln('    object ${group[0].toUpperCase()}${group.substring(1)} {');
@@ -396,6 +426,11 @@ String swiftTokens(Map t) {
   }
   b.writeln('    public static let series = [${_series(t).map(color).join(', ')}]');
   b.writeln('    public static let seriesDark = [${_series(t, 'dark').map(color).join(', ')}]');
+  final st = _tints(t);
+  if (st.isNotEmpty) {
+    b.writeln('    /// One marker colour per app: name to (light, dark).');
+    b.writeln('    public static let markerTints: [String: (light: Color, dark: Color)] = [${st.entries.map((e) => '"${e.key}": (light: ${color(e.value.$1)}, dark: ${color(e.value.$2)})').join(', ')}]');
+  }
   for (final group in ['space', 'size']) {
     if (t[group] == null) continue;
     b.writeln('    public enum ${group[0].toUpperCase()}${group.substring(1)} {');

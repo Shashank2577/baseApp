@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 object BaseTokens {
-    const val VERSION = "2.1.0"
+    const val VERSION = "2.2.0"
     object Light {
         val paper = Color(0xFFFFFFFF)
         val ink = Color(0xFF1A1A1A)
@@ -31,6 +31,8 @@ object BaseTokens {
     }
     val series = listOf(Color(0xFF1A1A1A), Color(0xFF8A6D1F), Color(0xFF3E6B5A), Color(0xFF7A4A6B), Color(0xFF4A5E85), Color(0xFF9A4B3C), Color(0xFF5F6B2E), Color(0xFF6B6B6B))
     val seriesDark = listOf(Color(0xFFE8E3D8), Color(0xFFBD9834), Color(0xFF6EA691), Color(0xFFB890AC), Color(0xFF8E9DBC), Color(0xFFC98E82), Color(0xFF92A34D), Color(0xFF9B9B9B))
+    /** One marker colour per app: name to (light, dark). */
+    val markerTints = mapOf("yellow" to (Color(0xFFFFE45C) to Color(0xFFD9BF45)), "sage" to (Color(0xFFB9E4A4) to Color(0xFF86B872)), "coral" to (Color(0xFFFFC0A8) to Color(0xFFE49C82)), "sky" to (Color(0xFFB4DDF2) to Color(0xFF7FB3CF)))
     object Space {
         val xs = 4.0.dp
         val s = 8.0.dp

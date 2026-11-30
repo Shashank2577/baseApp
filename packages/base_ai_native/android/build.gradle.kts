@@ -78,8 +78,17 @@ dependencies {
     // Gemma (and any .litertlm model) on device.
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.0")
     // Desert Ant specialists. Weights are fetched by the SDK into the shared model store.
-    for (model in listOf("voz", "who", "ear", "clear", "redact", "emo", "gist", "eye", "moderator", "tongue")) {
-        implementation("ai.desertant:$model:$desertAnt")
+    // Each one brings tens of MB of native code, so an app bundles only the ones it
+    // names in its android/gradle.properties, e.g. `baseAiNative.desertAnt=voz`
+    // (comma-separated; `none` for none). Without the property, all of them
+    // (Burrow). The bridge compiles against all and reports the rest as unsupported.
+    val all = listOf("voz", "who", "ear", "clear", "redact", "emo", "gist", "eye", "moderator", "tongue")
+    val wanted = (rootProject.findProperty("baseAiNative.desertAnt") as String?)
+        ?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() && it != "none" }
+        ?: all
+    for (model in all) {
+        compileOnly("ai.desertant:$model:$desertAnt")
+        if (model in wanted) implementation("ai.desertant:$model:$desertAnt")
     }
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
