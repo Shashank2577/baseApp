@@ -14,6 +14,8 @@ workspace:
   - packages/base_ai
   - packages/base_ai_native
   - packages/base_core
+  - packages/base_reminders
+  - packages/base_voice
   - tools/base_tool
   - apps/starter
   - apps/burrow

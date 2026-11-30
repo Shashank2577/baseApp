@@ -44,6 +44,8 @@ packages/base_models   model catalog + shared on-device store (Dart + Kotlin + S
 packages/base_ai       engine interfaces, demo engines, platform-channel clients
 packages/base_ai_native  opt-in LiteRT-LM (Gemma) and Desert Ant bridges, Android + iOS
 packages/base_core     the shell: BaseApp, onboarding, settings/models/privacy pages, storage, ledger
+packages/base_reminders  opt-in local notifications (the device schedules them; Android, iOS, macOS)
+packages/base_voice    opt-in dictation: speak instead of typing, written down on the device by Voz
 tools/base_tool        the ./base command
 design/                tokens.json, doodles.json, THEME.md
 catalog/models.json    every model any app may use, with SHA-256 and sizes

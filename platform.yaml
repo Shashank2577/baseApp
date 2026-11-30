@@ -59,6 +59,8 @@ downstream:
       packages/base_ai/: packages/base_ai/
       packages/base_ai_native/: packages/base_ai_native/
       packages/base_core/: packages/base_core/
+      packages/base_reminders/: packages/base_reminders/
+      packages/base_voice/: packages/base_voice/
       analysis_options.yaml: analysis_options.base.yaml
       signing/showcase-test.jks: signing/showcase-test.jks
   - repo: spreix-notetaker-apps  # React + Capacitor + Electron
