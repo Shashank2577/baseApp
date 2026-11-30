@@ -139,6 +139,24 @@ List<Finding> _checkApp(Workspace ws, Directory app, Set<String> members, {Strin
     }
   }
 
+  // base_ai_native's Swift package needs iOS 18 and macOS 14: below that the
+  // app still builds for a device but not for the simulator or the Mac.
+  if (deps.contains('base_ai_native')) {
+    for (final (file, key, min) in [
+      ('ios/Runner.xcodeproj/project.pbxproj', 'IPHONEOS_DEPLOYMENT_TARGET', 18.0),
+      ('macos/Runner.xcodeproj/project.pbxproj', 'MACOSX_DEPLOYMENT_TARGET', 14.0),
+    ]) {
+      final f = File(p.join(app.path, file));
+      if (!f.existsSync()) continue;
+      for (final m in RegExp('$key = ([0-9.]+);').allMatches(f.readAsStringSync())) {
+        if ((double.tryParse(m.group(1)!) ?? 0) < min) {
+          out.add(Finding(true, '$rel/$file', '$key ${m.group(1)} is below $min, which base_ai_native needs'));
+          break;
+        }
+      }
+    }
+  }
+
   final group = (ws.platform['sharedModels'] as YamlMap)['appleAppGroup'] as String;
   for (final ent in ['ios/Runner/Runner.entitlements', 'macos/Runner/DebugProfile.entitlements', 'macos/Runner/Release.entitlements']) {
     final f = File(p.join(app.path, ent));
