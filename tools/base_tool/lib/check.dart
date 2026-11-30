@@ -157,6 +157,16 @@ List<Finding> _checkApp(Workspace ws, Directory app, Set<String> members, {Strin
     }
   }
 
+  // desert-ant-core uses Float16, which Intel Macs lack: the Mac build must be arm64 only.
+  if (deps.contains('base_ai_native')) {
+    for (final cfg in ['Debug', 'Release']) {
+      final f = File(p.join(app.path, 'macos', 'Runner', 'Configs', '$cfg.xcconfig'));
+      if (f.existsSync() && !f.readAsStringSync().contains('EXCLUDED_ARCHS = x86_64')) {
+        out.add(Finding(true, '$rel/macos/Runner/Configs/$cfg.xcconfig', 'needs ARCHS = arm64 and EXCLUDED_ARCHS = x86_64 (base_ai_native uses Float16)'));
+      }
+    }
+  }
+
   final group = (ws.platform['sharedModels'] as YamlMap)['appleAppGroup'] as String;
   for (final ent in ['ios/Runner/Runner.entitlements', 'macos/Runner/DebugProfile.entitlements', 'macos/Runner/Release.entitlements']) {
     final f = File(p.join(app.path, ent));
